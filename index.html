@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<html lang="ta">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>OM Soft — தமிழ் வாய்ஸ் AI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #090d16 0%, #111827 55%, #0f172a 100%);
+      color: #f9fafb;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 720px;
+      background: rgba(30, 41, 59, 0.92);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      padding-bottom: 12px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.4rem;
+      color: #38bdf8;
+    }
+
+    .brand p {
+      margin: 3px 0 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .actions-top {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    button {
+      border: none;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.12s ease, opacity 0.15s ease;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      background: #334155;
+      color: #f8fafc;
+    }
+
+    .key-box {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      background: #0f172a;
+      padding: 12px;
+      border-radius: 14px;
+      border: 1px solid #334155;
+    }
+
+    .key-box input {
+      flex: 1;
+      min-width: 200px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid #475569;
+      background: #1e293b;
+      color: #fff;
+      font-size: 0.95rem;
+    }
+
+    .btn-save {
+      background: #38bdf8;
+      color: #082f49;
+    }
+
+    .key-note {
+      width: 100%;
+      font-size: 0.8rem;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .status-bar {
+      font-size: 0.9rem;
+      color: #7dd3fc;
+      background: rgba(15, 23, 42, 0.7);
+      padding: 8px 12px;
+      border-radius: 10px;
+    }
+
+    .chat-box {
+      height: 360px;
+      overflow-y: auto;
+      background: #0b1120;
+      border: 1px solid #1e293b;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 82%;
+      padding: 11px 14px;
+      border-radius: 14px;
+      line-height: 1.55;
+      font-size: 0.98rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .user-msg {
+      align-self: flex-end;
+      background: #0284c7;
+      color: #ffffff;
+      border-bottom-right-radius: 4px;
+    }
+
+    .ai-msg {
+      align-self: flex-start;
+      background: #1e293b;
+      color: #f1f5f9;
+      border: 1px solid #334155;
+      border-bottom-left-radius: 4px;
+    }
+
+    .input-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .mic-btn {
+      background: #10b981;
+      color: #052e16;
+      white-space: nowrap;
+    }
+
+    .mic-btn.listening {
+      background: #ef4444;
+      color: #ffffff;
+    }
+
+    .text-input {
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid #475569;
+      background: #0f172a;
+      color: #ffffff;
+      font-size: 1rem;
+    }
+
+    .send-btn {
+      background: #38bdf8;
+      color: #082f49;
+      white-space: nowrap;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="top-bar">
+      <div class="brand">
+        <h1>OM Soft</h1>
+        <p>தமிழ் வாய்ஸ் ரெகக்னிஷன் AI — பேசுங்கள், தமிழில் பதில் பெறுங்கள்</p>
+      </div>
+      <div class="actions-top">
+        <button type="button" class="btn-secondary" id="voiceToggleBtn">🔊 குரல்: ஆன்</button>
+        <button type="button" class="btn-secondary" id="toggleKeyBtn">🔑 API Key</button>
+      </div>
+    </div>
+
+    <div class="key-box" id="keyBox">
+      <input
+        type="password"
+        id="apiKeyInput"
+        placeholder="உங்கள் Gemini API Key-ஐ இங்கே உள்ளிடவும் (AIza...)"
+        autocomplete="off"
+      />
+      <button type="button" class="btn-save" id="saveKeyBtn">சேமி</button>
+      <div class="key-note">
+        பாதுகாப்பு: உங்கள் API Key உங்கள் பிரவுசரில் (localStorage) மட்டுமே சேமிக்கப்படும்; GitHub கோடில் சேமிக்கப்படாது.
+      </div>
+    </div>
+
+    <div class="status-bar" id="statusBar">வணக்கம்! மைக் பொத்தானை அழுத்தி தமிழில் பேசுங்கள்.</div>
+
+    <div class="chat-box" id="chatBox">
+      <div class="msg ai-msg">வணக்கம்! நான் OM Soft. நான் முழுக்கத் தமிழில் பேசுவேன். உங்களுக்கு என்ன கேள்வி இருந்தாலும் தமிழில் கேளுங்கள்!</div>
+    </div>
+
+    <form class="input-row" id="chatForm">
+      <button type="button" class="mic-btn" id="micBtn">🎤 தமிழில் பேசு</button>
+      <input
+        type="text"
+        class="text-input"
+        id="promptInput"
+        placeholder="அல்லது இங்கே தமிழில் தட்டச்சு செய்யவும்..."
+        autocomplete="off"
+      />
+      <button type="submit" class="send-btn">அனுப்பு</button>
+    </form>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "om_soft_gemini_api_key";
+
+    const keyBox = document.getElementById("keyBox");
+    const apiKeyInput = document.getElementById("apiKeyInput");
+    const saveKeyBtn = document.getElementById("saveKeyBtn");
+    const toggleKeyBtn = document.getElementById("toggleKeyBtn");
+    const voiceToggleBtn = document.getElementById("voiceToggleBtn");
+    const statusBar = document.getElementById("statusBar");
+    const chatBox = document.getElementById("chatBox");
+    const chatForm = document.getElementById("chatForm");
+    const micBtn = document.getElementById("micBtn");
+    const promptInput = document.getElementById("promptInput");
+
+    let voiceOutputEnabled = true;
+    let conversationHistory = [];
+
+    const OM_SOFT_INSTRUCTION = `
+நீ OM Soft என்ற தமிழ் வாய்ஸ் AI உதவியாளர்.
+எப்போதும் 100% தமிழில் மட்டுமே பதில் சொல்ல வேண்டும்.
+பயனர் பேசுவது வாய்ஸ் ரெகக்னிஷன் மூலம் வருவதால், சிறு எழுத்துப்பிழைகள் அல்லது பேச்சுத் தமிழ் இருந்தாலும் அதைப் புரிந்துகொண்டு இயல்பான, தெளிவான, நட்பான தமிழில் பதில் சொல்.
+பதில் சத்தமாகத் தமிழில் வாசிக்கப்படும் என்பதால், சிரமமான குறியீடுகள் இல்லாமல் இயல்பாகப் பேசுவது போல பதில் அளி.
+உலகில் உள்ள எந்த விஷயத்தைப் பற்றியும் எளிமையாக விளக்கு.
+`;
+
+    function loadSavedKey() {
+      const saved = localStorage.getItem(STORAGE_KEY);
+      if (saved) {
+        apiKeyInput.value = saved;
+        keyBox.classList.add("hidden");
+        statusBar.textContent = "API Key தயார்! 🎤 தமிழில் பேசுங்கள் அல்லது கேள்வி கேளுங்கள்.";
+      } else {
+        statusBar.textContent = "முதலில் உங்கள் Gemini API Key-ஐ உள்ளிட்டு 'சேமி' அழுத்தவும்.";
+      }
+    }
+
+    saveKeyBtn.addEventListener("click", () => {
+      const key = apiKeyInput.value.trim();
+      if (!key) {
+        alert("தயவுசெய்து ஒரு சரியான Gemini API Key உள்ளிடவும்.");
+        return;
+      }
+      localStorage.setItem(STORAGE_KEY, key);
+      keyBox.classList.add("hidden");
+      statusBar.textContent = "API Key சேமிக்கப்பட்டது! இப்போது தமிழில் பேசலாம்.";
+    });
+
+    toggleKeyBtn.addEventListener("click", () => {
+      keyBox.classList.toggle("hidden");
+    });
+
+    voiceToggleBtn.addEventListener("click", () => {
+      voiceOutputEnabled = !voiceOutputEnabled;
+      voiceToggleBtn.textContent = voiceOutputEnabled ? "🔊 குரல்: ஆன்" : "🔇 குரல்: ஆஃப்";
+      if (!voiceOutputEnabled && "speechSynthesis" in window) {
+        window.speechSynthesis.cancel();
+      }
+    });
+
+    function appendMessage(role, text) {
+      const div = document.createElement("div");
+      div.className = `msg ${role === "user" ? "user-msg" : "ai-msg"}`;
+      div.textContent = text;
+      chatBox.appendChild(div);
+      chatBox.scrollTop = chatBox.scrollHeight;
+    }
+
+    function speakInTamil(text) {
+      if (!voiceOutputEnabled || !("speechSynthesis" in window)) return;
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = "ta-IN";
+      utterance.rate = 1;
+      window.speechSynthesis.speak(utterance);
+    }
+
+    async function askOmSoft(userMessage) {
+      const cleanMessage = userMessage.trim();
+      if (!cleanMessage) return;
+
+      const apiKey = localStorage.getItem(STORAGE_KEY) || apiKeyInput.value.trim();
+      if (!apiKey) {
+        keyBox.classList.remove("hidden");
+        statusBar.textContent = "முதலில் உங்கள் Gemini API Key-ஐ உள்ளிடவும்.";
+        return;
+      }
+
+      appendMessage("user", cleanMessage);
+      promptInput.value = "";
+      statusBar.textContent = "OM Soft தமிழில் பதில் தயாரிக்கிறார்...";
+
+      const contents = [
+        ...conversationHistory.map((item) => ({
+          role: item.role,
+          parts: [{ text: item.text }],
+        })),
+        {
+          role: "user",
+          parts: [{ text: cleanMessage }],
+        },
+      ];
+
+      try {
+        const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+        const response = await fetch(endpoint, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: {
+              parts: [{ text: OM_SOFT_INSTRUCTION }],
+            },
+            contents,
+          }),
+        });
+
+        const data = await response.json();
+        if (!response.ok) {
+          throw new Error(data.error?.message || "API அழைப்பில் பிழை ஏற்பட்டுள்ளது.");
+        }
+
+        const reply =
+          data.candidates?.[0]?.content?.parts?.[0]?.text?.trim() ||
+          "மன்னிக்கவும், இப்போ பதில் சொல்ல முடியவில்லை.";
+
+        appendMessage("model", reply);
+        conversationHistory.push(
+          { role: "user", text: cleanMessage },
+          { role: "model", text: reply }
+        );
+        if (conversationHistory.length > 10) {
+          conversationHistory = conversationHistory.slice(-10);
+        }
+
+        statusBar.textContent = "தயார்! மீண்டும் தமிழில் பேசலாம்.";
+        speakInTamil(reply);
+      } catch (err) {
+        statusBar.textContent = "பிழை ஏற்பட்டது!";
+        appendMessage("model", `மன்னிக்கவும், பிழை: ${err.message}`);
+      }
+    }
+
+    chatForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      askOmSoft(promptInput.value);
+    });
+
+    // Tamil Voice Recognition (Web Speech API)
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    if (SpeechRecognition) {
+      const recognition = new SpeechRecognition();
+      recognition.lang = "ta-IN";
+      recognition.interimResults = false;
+      recognition.continuous = false;
+
+      let isListening = false;
+
+      micBtn.addEventListener("click", () => {
+        if (isListening) {
+          recognition.stop();
+        } else {
+          try {
+            recognition.start();
+          } catch (err) {
+            statusBar.textContent = "மைக்ரோஃபோனைத் தொடங்க முடியவில்லை.";
+          }
+        }
+      });
+
+      recognition.onstart = () => {
+        isListening = true;
+        micBtn.classList.add("listening");
+        micBtn.textContent = "🛑 நிறுத்து";
+        statusBar.textContent = "🎤 கேட்கிறேன்... தமிழில் பேசுங்கள்!";
+      };
+
+      recognition.onresult = (event) => {
+        const spokenText = event.results[0][0].transcript;
+        statusBar.textContent = `நீங்கள் பேசியது: "${spokenText}"`;
+        askOmSoft(spokenText);
+      };
+
+      recognition.onerror = (event) => {
+        statusBar.textContent = `வாய்ஸ் ரெகக்னிஷன் பிழை: ${event.error}`;
+      };
+
+      recognition.onend = () => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        micBtn.textContent = "🎤 தமிழில் பேசு";
+      };
+    } else {
+      micBtn.disabled = true;
+      micBtn.textContent = "🎤 வாய்ஸ் சப்போர்ட் இல்லை";
+      statusBar.textContent = "உங்கள் பிரவுசரில் வாய்ஸ் ரெகக்னிஷன் இல்லை; தட்டச்சு செய்து கேளுங்கள்.";
+    }
+
+    loadSavedKey();
+  </script>
+</body>
+</html>
