@@ -394,8 +394,8 @@
     if (SpeechRecognition) {
       const recognition = new SpeechRecognition();
       recognition.lang = "ta-IN";
-      recognition.interimResults = true;
-      recognition.continuous = true;
+      recognition.interimResults = false;
+      recognition.continuous = false;
 
       let isListening = false;
 
